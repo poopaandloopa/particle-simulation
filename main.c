@@ -16,6 +16,9 @@
 #define WORK_GROUP_SIZE 256
 #define MAX_PARTICLE_SCALE 5
 #define MAX_TIME_SCALE 2
+#define WINDOW_WIDTH 1600 
+#define WINDOW_HEIGHT 1200
+#define MAX_TEXT_SIZE 40
 
 typedef struct {
     Vector4 position;
@@ -46,7 +49,7 @@ void init_particles(Particle *particles, size_t n)
 
 int main(void)
 {
-    InitWindow(1600, 1200, "Particle Simulation uwu");
+    InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Particle Simulation uwu");
 
     char *particle_compute_code = LoadFileText("shaders/particle_compute.glsl");
     int particle_compute_shader = rlCompileShader(particle_compute_code, RL_COMPUTE_SHADER);
@@ -127,39 +130,55 @@ int main(void)
             time += delta_time;
 
             // GUI
-            DrawFPS(10, 10);
-            GuiSetStyle(DEFAULT, TEXT_SIZE, 30);
+            DrawFPS(0, 0);
+            int text_size = 3 * WINDOW_WIDTH / 160;
+            text_size = text_size < MAX_TEXT_SIZE ? text_size : MAX_TEXT_SIZE;
+            GuiSetStyle(DEFAULT, TEXT_SIZE, text_size);
             GuiSetStyle(DEFAULT, TEXT_COLOR_NORMAL, 0xFF0000FF);
 
+            const int slider_x = 5 * WINDOW_WIDTH / 8;
+            const int slider_y_init = WINDOW_HEIGHT / 120;
+            const int slider_delta_y = WINDOW_HEIGHT / 24;
+            const int slider_width = WINDOW_WIDTH / 4;
+            const int slider_hight = WINDOW_HEIGHT / 60;
+    
             GuiSlider(
-                (Rectangle){1100, 10, 400, 20},  "Particles x1000", TextFormat("%.0f", num_instances_x1000), 
+                (Rectangle){slider_x, slider_y_init, slider_width, slider_hight}, 
+                "Particles x1000", TextFormat("%.0f", num_instances_x1000), 
                 &num_instances_x1000, 0, MAX_N_PARTICLES / 1024
             );
             GuiSlider(
-                (Rectangle){1100, 60, 400, 20}, "Particle Scale", TextFormat("%.1f", particle_scale),
+                (Rectangle){slider_x, slider_y_init + slider_delta_y, slider_width, slider_hight},
+                "Particle Scale", TextFormat("%.1f", particle_scale),
                 &particle_scale, 0, MAX_PARTICLE_SCALE
             );
             GuiSlider(
-                (Rectangle){1100, 110, 400, 20}, "Speed", TextFormat("%.2f", time_scale),
+                (Rectangle){slider_x, slider_y_init + 2*slider_delta_y, slider_width, slider_hight}, 
+                "Speed", TextFormat("%.2f", time_scale),
                 &time_scale, 0, MAX_TIME_SCALE
             );
             GuiSlider(
-                (Rectangle){1100, 160, 400, 20}, "a", TextFormat("%.2f", a),
+                (Rectangle){slider_x, slider_y_init + 3*slider_delta_y, slider_width, slider_hight}, 
+                "a", TextFormat("%.2f", a),
                 &a, -1, 1
             );
             GuiSlider(
-                (Rectangle){1100, 210, 400, 20}, "b", TextFormat("%.2f", b),
+                (Rectangle){slider_x, slider_y_init + 4*slider_delta_y, slider_width, slider_hight}, 
+                "b", TextFormat("%.2f", b),
                 &b, -1, 1
             );
             GuiSlider(
-                (Rectangle){1100, 260, 400, 20}, "c", TextFormat("%.2f", c),
+                (Rectangle){slider_x, slider_y_init + 5*slider_delta_y, slider_width, slider_hight}, 
+                "c", TextFormat("%.2f", c),
                 &c, -1, 1
             );
 
-            if (GuiButton((Rectangle){ 450, 20, 300, 40 }, "Restart (Space)") || IsKeyPressed(KEY_SPACE)) {
+            if (GuiButton((Rectangle){WINDOW_WIDTH / 4, WINDOW_HEIGHT / 60, 3 * WINDOW_WIDTH / 16, WINDOW_HEIGHT / 30}, 
+                "Restart (Space)") || IsKeyPressed(KEY_SPACE)) {
                 time = 0;
             }
-            if (GuiButton((Rectangle){ 200, 20, 200, 40 }, "Reset")) {
+            if (GuiButton((Rectangle){WINDOW_WIDTH / 16, WINDOW_HEIGHT / 60, WINDOW_WIDTH / 8, WINDOW_HEIGHT / 30}, 
+                "Reset")) {
                 time = 0;
                 time_scale = DEFAULT_TIME_SCALE;
                 a = DEFAULT_A;
