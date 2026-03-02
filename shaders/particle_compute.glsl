@@ -20,22 +20,31 @@ layout(location = 3) uniform float a;
 layout(location = 4) uniform float b;
 layout(location = 5) uniform float c;
 
+vec4 compute_velocity(vec4 pos)
+{
+    vec4 v = {0, 0, 0, 0};
+    v.x = a * pos.x + pos.y * pos.z;
+    v.y = b * pos.x + c * pos.y - pos.x * pos.z;
+    v.z = -pos.z - pos.x * pos.y;
+    return v;
+}
+
 void main()
 {
     uint index = gl_GlobalInvocationID.x;
 
     Particle particle = particles[index];
 
-    if (time == 0) {
-        particles[index].position = particle.init_position;
+    if (time == 0.0) {
+        particle.position = particle.init_position;
     }
 
-    particle.velocity.x = a * particle.position.x + particle.position.y * particle.position.z;
-    particle.velocity.y = b * particle.position.x + c * particle.position.y - particle.position.x * particle.position.z;
-    particle.velocity.z = -particle.position.z - particle.position.x * particle.position.y;
+    vec4 k1 = compute_velocity(particle.position);
+    vec4 k2 = compute_velocity(particle.position + k1 * delta_time * time_scale / 2);
+    vec4 k3 = compute_velocity(particle.position + k2 * delta_time * time_scale / 2);
+    vec4 k4 = compute_velocity(particle.position + k3 * delta_time * time_scale);
 
-    // update particle position (forward Euler method)
-    // TODO: use RK4 instead or switch between FE and RK4
-    particles[index].position += particle.velocity * delta_time * time_scale;
-    particles[index].velocity = particle.velocity;
+    particle.position += delta_time * time_scale * (k1 + 2*k2 + 2*k3 + k4) / 6.0f;
+    particle.velocity = k1;
+    particles[index] = particle;
 }
