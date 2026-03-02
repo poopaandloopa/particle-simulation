@@ -85,6 +85,8 @@ int main(void)
     float particle_scale = DEFAULT_PARTICLE_SCALE;
     float num_instances_x1000 = DEFAULT_NUM_INSTANCES_X1000;
 
+    bool show_gui = true;
+
     Camera camera = { { 2, 2, 2 }, { 0, 0, 0 }, { 0, 1, 0 }, 35.0, CAMERA_PERSPECTIVE };
 
     while (!WindowShouldClose()) {
@@ -141,51 +143,55 @@ int main(void)
             const int slider_delta_y = WINDOW_HEIGHT / 24;
             const int slider_width = WINDOW_WIDTH / 4;
             const int slider_hight = WINDOW_HEIGHT / 60;
-    
-            GuiSlider(
-                (Rectangle){slider_x, slider_y_init, slider_width, slider_hight}, 
-                "Particles x1000", TextFormat("%.0f", num_instances_x1000), 
-                &num_instances_x1000, 0, MAX_N_PARTICLES / 1024
-            );
-            GuiSlider(
-                (Rectangle){slider_x, slider_y_init + slider_delta_y, slider_width, slider_hight},
-                "Particle Scale", TextFormat("%.1f", particle_scale),
-                &particle_scale, 0, MAX_PARTICLE_SCALE
-            );
-            GuiSlider(
-                (Rectangle){slider_x, slider_y_init + 2*slider_delta_y, slider_width, slider_hight}, 
-                "Speed", TextFormat("%.2f", time_scale),
-                &time_scale, 0, MAX_TIME_SCALE
-            );
-            GuiSlider(
-                (Rectangle){slider_x, slider_y_init + 3*slider_delta_y, slider_width, slider_hight}, 
-                "a", TextFormat("%.2f", a),
-                &a, -1, 1
-            );
-            GuiSlider(
-                (Rectangle){slider_x, slider_y_init + 4*slider_delta_y, slider_width, slider_hight}, 
-                "b", TextFormat("%.2f", b),
-                &b, -1, 1
-            );
-            GuiSlider(
-                (Rectangle){slider_x, slider_y_init + 5*slider_delta_y, slider_width, slider_hight}, 
-                "c", TextFormat("%.2f", c),
-                &c, -1, 1
-            );
 
-            if (GuiButton((Rectangle){WINDOW_WIDTH / 4, WINDOW_HEIGHT / 60, 3 * WINDOW_WIDTH / 16, WINDOW_HEIGHT / 30}, 
-                "Restart (Space)") || IsKeyPressed(KEY_SPACE)) {
-                time = 0;
-            }
-            if (GuiButton((Rectangle){WINDOW_WIDTH / 16, WINDOW_HEIGHT / 60, WINDOW_WIDTH / 8, WINDOW_HEIGHT / 30}, 
-                "Reset")) {
-                time = 0;
-                time_scale = DEFAULT_TIME_SCALE;
-                a = DEFAULT_A;
-                b = DEFAULT_B;
-                c = DEFAULT_C;
-                particle_scale = DEFAULT_PARTICLE_SCALE;
-                num_instances_x1000 = DEFAULT_NUM_INSTANCES_X1000;
+            if (IsKeyPressed(KEY_TAB)) show_gui = !show_gui;
+
+            if (show_gui) {
+                GuiSlider(
+                    (Rectangle){slider_x, slider_y_init, slider_width, slider_hight}, 
+                    "Particles x1000", TextFormat("%.0f", num_instances_x1000), 
+                    &num_instances_x1000, 0, MAX_N_PARTICLES / 1024
+                );
+                GuiSlider(
+                    (Rectangle){slider_x, slider_y_init + slider_delta_y, slider_width, slider_hight},
+                    "Particle Scale", TextFormat("%.1f", particle_scale),
+                    &particle_scale, 0, MAX_PARTICLE_SCALE
+                );
+                GuiSlider(
+                    (Rectangle){slider_x, slider_y_init + 2*slider_delta_y, slider_width, slider_hight}, 
+                    "Speed", TextFormat("%.2f", time_scale),
+                    &time_scale, 0, MAX_TIME_SCALE
+                );
+                GuiSlider(
+                    (Rectangle){slider_x, slider_y_init + 3*slider_delta_y, slider_width, slider_hight}, 
+                    "a", TextFormat("%.2f", a),
+                    &a, -1, 1
+                );
+                GuiSlider(
+                    (Rectangle){slider_x, slider_y_init + 4*slider_delta_y, slider_width, slider_hight}, 
+                    "b", TextFormat("%.2f", b),
+                    &b, -1, 1
+                );
+                GuiSlider(
+                    (Rectangle){slider_x, slider_y_init + 5*slider_delta_y, slider_width, slider_hight}, 
+                    "c", TextFormat("%.2f", c),
+                    &c, -1, 1
+                );
+
+                if (GuiButton((Rectangle){WINDOW_WIDTH / 4, WINDOW_HEIGHT / 60, 3 * WINDOW_WIDTH / 16, WINDOW_HEIGHT / 30}, 
+                    "Restart (Space)") || IsKeyPressed(KEY_SPACE)) {
+                    time = 0;
+                }
+                if (GuiButton((Rectangle){WINDOW_WIDTH / 16, WINDOW_HEIGHT / 60, WINDOW_WIDTH / 8, WINDOW_HEIGHT / 30}, 
+                    "Reset")) {
+                    time = 0;
+                    time_scale = DEFAULT_TIME_SCALE;
+                    a = DEFAULT_A;
+                    b = DEFAULT_B;
+                    c = DEFAULT_C;
+                    particle_scale = DEFAULT_PARTICLE_SCALE;
+                    num_instances_x1000 = DEFAULT_NUM_INSTANCES_X1000;
+                }
             }
 
         EndDrawing();
